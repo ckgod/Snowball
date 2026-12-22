@@ -28,6 +28,7 @@ import ckgod.snowball.invest.ui.theme.getPhaseColor
 import ckgod.snowball.invest.ui.theme.getPhaseBrush
 import ckgod.snowball.invest.ui.theme.getPhaseTrackColor
 import ckgod.snowball.invest.ui.theme.getProfitColor
+import ckgod.snowball.invest.ui.extensions.formatDecimal
 import ckgod.snowball.invest.ui.extensions.toDisplayPrice
 import ckgod.snowball.invest.ui.extensions.toDisplayProfit
 import ckgod.snowball.invest.ui.extensions.toDisplayProfitRate
@@ -174,7 +175,7 @@ private fun StrategyProgress(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "T-Value: $tValue / $totalDivision",
+                text = "T-Value: ${tValue.formatDecimal()} / $totalDivision",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
