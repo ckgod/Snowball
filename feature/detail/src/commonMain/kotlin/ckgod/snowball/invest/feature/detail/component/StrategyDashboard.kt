@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import ckgod.snowball.invest.ui.extensions.formatDecimal
 import ckgod.snowball.invest.ui.component.GradientProgressIndicator
 import ckgod.snowball.invest.ui.theme.getPhaseBrush
 import ckgod.snowball.invest.ui.theme.getPhaseTrackColor
@@ -52,7 +53,7 @@ fun StrategyDashboard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "${data.tValue} / ${data.totalDivision}",
+                    text = "${data.tValue.formatDecimal()} / ${data.totalDivision}",
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )

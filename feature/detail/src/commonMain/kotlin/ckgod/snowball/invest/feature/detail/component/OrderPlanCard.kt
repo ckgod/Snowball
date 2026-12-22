@@ -40,6 +40,8 @@ fun OrderPlanCard(
     currencyType: CurrencyType,
     exchangeRate: Double,
 ) {
+    val plan = data.toOrderPlan { it.toDisplayPrice(currencyType, exchangeRate) }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
@@ -64,17 +66,19 @@ fun OrderPlanCard(
                 )
 
                 Text(
-                    text = data.starPercent.formatDecimal(),
+                    text = if (plan.isReverse) "최근 5일 종가 평균" else data.starPercent.formatDecimal(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
 
-                Icon(
-                    painter = painterResource(Res.drawable.ic_percent),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (!plan.isReverse) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_percent),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -88,10 +92,7 @@ fun OrderPlanCard(
                 OrderSection(
                     title = "다음 매수",
                     color = getBuySideColor(),
-                    firstPriceLabel = "별% LOC",
-                    firstPrice = data.nextBuyStarPrice.toDisplayPrice(currencyType, exchangeRate),
-                    secondPriceLabel = "평단 LOC",
-                    secondPrice = data.avgPrice.toDisplayPrice(currencyType, exchangeRate),
+                    lines = plan.buy,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
@@ -100,10 +101,7 @@ fun OrderPlanCard(
                 OrderSection(
                     title = "다음 매도",
                     color = getSellSideColor(),
-                    firstPriceLabel = "별% LOC",
-                    firstPrice = data.nextSellStarPrice.toDisplayPrice(currencyType, exchangeRate),
-                    secondPriceLabel = "목표 지정가",
-                    secondPrice = data.nextSellTargetPrice.toDisplayPrice(currencyType, exchangeRate),
+                    lines = plan.sell,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
@@ -117,10 +115,7 @@ fun OrderPlanCard(
 private fun OrderSection(
     title: String,
     color: Color,
-    firstPriceLabel: String,
-    firstPrice: String?,
-    secondPriceLabel: String,
-    secondPrice: String?,
+    lines: List<OrderPlanLine>,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -142,44 +137,24 @@ private fun OrderSection(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        if (firstPrice != null || secondPrice != null) {
+        if (lines.isNotEmpty()) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (firstPrice != null) {
+                lines.forEach { line ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = firstPriceLabel,
+                            text = line.label,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 11.sp
                         )
                         Text(
-                            text = firstPrice,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = color
-                        )
-                    }
-                }
-
-                if (secondPrice != null) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = secondPriceLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 11.sp
-                        )
-                        Text(
-                            text = secondPrice,
+                            text = line.price,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = color
